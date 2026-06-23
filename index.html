@@ -357,6 +357,33 @@
   }
 
   async function vote(category) {
+    // If clicking the same category again, remove the vote
+    if (hasVoted === category) {
+      counts[category]--;
+      hasVoted = null;
+      localStorage.removeItem(STORAGE_KEY);
+      updateUI();
+      setStatus('Voto retirado');
+      document.getElementById('prompt').textContent = 'Pulsa tu opción para votar';
+
+      try {
+        // Delete the most recent vote for this category
+        await fetch(`${SUPABASE_URL}/rest/v1/votes?category=eq.${category}&order=created_at.desc&limit=1`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Prefer': 'return=minimal'
+          }
+        });
+        setStatus('');
+      } catch (e) {
+        // Silent fail on delete - refetch to sync
+        fetchVotes();
+      }
+      return;
+    }
+
     if (hasVoted) return;
 
     hasVoted = category;
@@ -409,7 +436,7 @@
       if (hasVoted) {
         if (hasVoted === cat) {
           card.classList.add('selected');
-          badge.textContent = 'Tu voto';
+          badge.textContent = 'Tu voto · pulsa para retirar';
         } else {
           card.classList.add('voted-other');
         }
