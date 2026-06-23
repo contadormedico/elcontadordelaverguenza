@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contador Colectivo — Médicos que han abandonado la sanidad pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F2EDE6;
+      --ink: #1A1A1A;
+      --red: #9B2335;
+      --muted: #7A7265;
+      --rule: #D5CFC6;
+      --card-bg: #FDFAF7;
+      --selected: #9B2335;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding: 1rem 2rem;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-left h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-left h1 em {
+      font-style: italic;
+      color: var(--red);
+    }
+
+    .hero-left p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #3A3730;
+      max-width: 38ch;
+    }
+
+    .total-box {
+      border: 1px solid var(--rule);
+      background: var(--card-bg);
+      padding: 2rem;
+      margin-top: 0.5rem;
+    }
+
+    .total-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .total-number {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .total-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 200px;
+    }
+
+    .card:hover {
+      background: #F7F2EB;
+    }
+
+    .card.selected {
+      background: var(--ink);
+      color: #F2EDE6;
+    }
+
+    .card.selected .card-desc {
+      color: #B0A89E;
+    }
+
+    .card.selected .bar-fill {
+      background: var(--red);
+    }
+
+    .card.selected .pct {
+      color: #B0A89E;
+    }
+
+    .card.voted-other {
+      opacity: 0.7;
+    }
+
+    .card-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.75rem;
+      height: 1rem;
+    }
+
+    .card.selected .card-badge {
+      color: #E8A0A8;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-stats {
+      margin-top: auto;
+    }
+
+    .bar {
+      height: 2px;
+      background: var(--rule);
+      margin-bottom: 0.5rem;
+      overflow: hidden;
+    }
+
+    .card.selected .bar {
+      background: #3A3730;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.6s ease;
+    }
+
+    .count-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .count {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .pct {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2rem;
+      min-height: 1.5rem;
+    }
+
+    .status.error { color: var(--red); }
+
+    .prompt {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 2rem 1rem 4rem; }
+      .hero { grid-template-columns: 1fr; gap: 1.5rem; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow">Contador Colectivo</span>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Médicos que han <em>abandonado</em> la sanidad pública</h1>
+      <p>Si eres médico y has dejado tu puesto en la sanidad pública española, o lo estás considerando, tu caso cuenta. Suma tu voto a esta encuesta anónima y ayuda a visibilizar la magnitud del problema.</p>
+    </div>
+    <div class="total-box">
+      <div class="total-label">Total de votos</div>
+      <div class="total-number" id="total">—</div>
+      <div class="total-sub">médicos han respondido</div>
+    </div>
+  </div>
+
+  <div class="cards" id="cards">
+    <div class="card" data-category="privada" onclick="vote('privada')">
+      <div class="card-badge" id="badge-privada"></div>
+      <div>
+        <div class="card-title">He cambiado la pública por la privada</div>
+        <div class="card-desc">Continúo ejerciendo la medicina, pero en el sector privado</div>
+      </div>
+      <div class="card-stats">
+        <div class="bar"><div class="bar-fill" id="bar-privada" style="width:0%"></div></div>
+        <div class="count-row">
+          <span class="count" id="count-privada">—</span>
+          <span class="pct" id="pct-privada"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="extranjero" onclick="vote('extranjero')">
+      <div class="card-badge" id="badge-extranjero"></div>
+      <div>
+        <div class="card-title">Me he ido al extranjero</div>
+        <div class="card-desc">Ejerzo la medicina fuera de España</div>
+      </div>
+      <div class="card-stats">
+        <div class="bar"><div class="bar-fill" id="bar-extranjero" style="width:0%"></div></div>
+        <div class="count-row">
+          <span class="count" id="count-extranjero">—</span>
+          <span class="pct" id="pct-extranjero"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="otra" onclick="vote('otra')">
+      <div class="card-badge" id="badge-otra"></div>
+      <div>
+        <div class="card-title">He dejado la medicina por otra cosa</div>
+        <div class="card-desc">He abandonado la profesión médica por completo</div>
+      </div>
+      <div class="card-stats">
+        <div class="bar"><div class="bar-fill" id="bar-otra" style="width:0%"></div></div>
+        <div class="count-row">
+          <span class="count" id="count-otra">—</span>
+          <span class="pct" id="pct-otra"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-category="pensando" onclick="vote('pensando')">
+      <div class="card-badge" id="badge-pensando"></div>
+      <div>
+        <div class="card-title">Todavía no, pero lo estoy pensando</div>
+        <div class="card-desc">Sigo en la sanidad pública pero estoy considerando marcharme</div>
+      </div>
+      <div class="card-stats">
+        <div class="bar"><div class="bar-fill" id="bar-pensando" style="width:0%"></div></div>
+        <div class="count-row">
+          <span class="count" id="count-pensando">—</span>
+          <span class="pct" id="pct-pensando"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="prompt" id="prompt">Pulsa tu opción para votar</div>
+</main>
+
+<script>
+  const SUPABASE_URL = 'https://lazwbptbaxuxbgebazkm.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_MLjPiWyF4KgjynrM4ECUgg_SbvFS7hH';
+  const CATEGORIES = ['privada', 'extranjero', 'otra', 'pensando'];
+  const STORAGE_KEY = 'medicos_voto';
+
+  let counts = { privada: 0, extranjero: 0, otra: 0, pensando: 0 };
+  let hasVoted = localStorage.getItem(STORAGE_KEY);
+
+  async function fetchVotes() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/votes?select=category`, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      const data = await res.json();
+      counts = { privada: 0, extranjero: 0, otra: 0, pensando: 0 };
+      data.forEach(row => {
+        if (counts[row.category] !== undefined) counts[row.category]++;
+      });
+      updateUI();
+    } catch (e) {
+      setStatus('Error al cargar los datos. Recarga la página.', true);
+    }
+  }
+
+  async function vote(category) {
+    if (hasVoted) return;
+
+    hasVoted = category;
+    localStorage.setItem(STORAGE_KEY, category);
+    counts[category]++;
+    updateUI();
+    setStatus('Enviando tu voto...');
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/votes`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ category })
+      });
+
+      if (!res.ok) throw new Error();
+      setStatus('');
+      document.getElementById('prompt').textContent = 'Gracias por participar';
+    } catch (e) {
+      setStatus('Error al enviar el voto. Inténtalo de nuevo.', true);
+      hasVoted = null;
+      localStorage.removeItem(STORAGE_KEY);
+      counts[category]--;
+      updateUI();
+    }
+  }
+
+  function updateUI() {
+    const total = CATEGORIES.reduce((s, c) => s + counts[c], 0);
+    document.getElementById('total').textContent = total.toLocaleString('es');
+
+    CATEGORIES.forEach(cat => {
+      const n = counts[cat];
+      const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+      document.getElementById('count-' + cat).textContent = n.toLocaleString('es');
+      document.getElementById('pct-' + cat).textContent = total > 0 ? pct + '%' : '';
+      document.getElementById('bar-' + cat).style.width = pct + '%';
+
+      const card = document.querySelector(`[data-category="${cat}"]`);
+      const badge = document.getElementById('badge-' + cat);
+
+      card.classList.remove('selected', 'voted-other');
+      badge.textContent = '';
+
+      if (hasVoted) {
+        if (hasVoted === cat) {
+          card.classList.add('selected');
+          badge.textContent = 'Tu voto';
+        } else {
+          card.classList.add('voted-other');
+        }
+        card.style.cursor = 'default';
+      }
+    });
+
+    if (hasVoted) {
+      document.getElementById('prompt').textContent = 'Gracias por participar';
+    }
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = 'status' + (isError ? ' error' : '');
+  }
+
+  // Load votes and refresh every 10 seconds
+  fetchVotes();
+  setInterval(fetchVotes, 10000);
+</script>
+</body>
+</html>
