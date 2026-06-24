@@ -235,6 +235,17 @@
       font-style: italic;
     }
 
+    .disclaimer {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      max-width: 50ch;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
     @media (max-width: 640px) {
       main { padding: 2rem 1rem 4rem; }
       .hero { grid-template-columns: 1fr; gap: 1.5rem; }
@@ -326,6 +337,7 @@
 
   <div class="status" id="status"></div>
   <div class="prompt" id="prompt">Pulsa tu opción para votar</div>
+  <div class="disclaimer">Los resultados son orientativos. Al tratarse de una encuesta anónima y abierta, no son estadísticamente representativos.</div>
 </main>
 
 <script>
